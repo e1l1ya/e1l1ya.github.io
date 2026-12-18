@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b0a08"/>
+  <g fill="none" stroke="#efe6cf">
+    <circle cx="600" cy="315" r="210" stroke-opacity=".3" stroke-width="2"/>
+    <circle cx="600" cy="315" r="130" stroke-opacity=".2" stroke-width="2"/>
+    <path d="M600 105v420M390 315h420" stroke-opacity=".12" stroke-width="2"/>
+  </g>
+  <g stroke="#d8b56d" stroke-width="3">
+    <path d="M600 315L600 125"/>
+    <path d="M600 315L780 230"/>
+    <path d="M600 315L690 470"/>
+    <path d="M600 315L455 430"/>
+  </g>
+  <text x="600" y="78" text-anchor="middle" fill="#efe6cf" font-family="ui-monospace, monospace" font-size="28" letter-spacing="12">E1L1YA</text>
+  <text x="600" y="570" text-anchor="middle" fill="#b8ad95" font-family="ui-monospace, monospace" font-size="20" letter-spacing="4">NOTES ON CODE, SYSTEMS, AND MAKING THINGS</text>
+</svg>

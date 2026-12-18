@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0a08;
+  --color-cream: #efe6cf;
+  --color-muted: #b8ad95;
+  --color-line: #6f6655;
+  --color-accent: #d8b56d;
+  --color-panel: #12100c;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+}
+
+@keyframes radar-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.radar-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: radar-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.radar-group,
+.radar-label-group,
+.radar-connection,
+.radar-side-node {
+  transition:
+    opacity 180ms ease,
+    color 180ms ease;
+}
+
+.radar-group.is-dimmed,
+.radar-label-group.is-dimmed,
+.radar-connection.is-dimmed,
+.radar-side-node.is-dimmed {
+  opacity: 0.16;
+}
+
+.radar-group.is-active .radar-line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.radar-label-group.is-active .radar-label {
+  fill: var(--color-accent);
+}
+
+.radar-connection.is-active {
+  stroke: var(--color-accent);
+  opacity: 0.9;
+}
+
+.radar-strip:focus-visible .radar-line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.radar-label-group a:focus-visible .radar-label {
+  fill: var(--color-accent);
+}
+
+.radar-side-node:focus-visible circle {
+  stroke: var(--color-accent);
+}
+
+.radar-shell {
+  display: none;
+}
+
+.js .radar-shell {
+  display: block;
+}
+
+.js .radar-fallback {
+  display: none;
+}
+
+.no-js .radar-fallback {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .js .radar-shell {
+    display: none;
+  }
+
+  .js .radar-fallback {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .radar-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
