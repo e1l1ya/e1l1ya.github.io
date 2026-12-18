@@ -119,11 +119,6 @@ export const siteConfig: SiteConfig = {
           "Interface details, visual systems, and interaction design.",
       },
       {
-        name: "Notes",
-        slug: "notes",
-        description: "Short observations, reading notes, and working ideas.",
-      },
-      {
         name: "Tools",
         slug: "tools",
         description:

@@ -6,7 +6,6 @@ A personal blog about code, systems, design, and building things on the web. It 
 
 - **Engineering** — implementation notes, architecture, and lessons from building software.
 - **Design** — interface details, visual systems, and interaction design.
-- **Notes** — short observations, reading notes, and working ideas.
 - **Tools** — small utilities, workflows, and the tools used to make things.
 
 This is a personal writing site, not a product or service. It has no accounts, comments, analytics, or backend. Drafts are hidden from production builds.
