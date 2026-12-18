@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getAllTags, getCategories, getPosts } from "../../lib/posts";
+
+const posts = await getPosts();
+const tags = getAllTags(posts);
+const categories = getCategories(posts);
+---
+
+<BaseLayout
+  title="Tags & Categories"
+  description="Browse e1l1ya posts by tag or category."
+>
+  <div class="mx-auto w-full max-w-5xl px-5 pb-16 pt-8 md:px-8">
+    <header class="border-b border-cream/15 pb-8">
+      <p class="text-[10px] uppercase tracking-[0.2em] text-cream/55">
+        Index
+      </p>
+      <h1 class="mt-3 text-3xl font-medium tracking-tight text-cream md:text-5xl">
+        Tags & Categories
+      </h1>
+      <p class="mt-4 max-w-2xl text-sm leading-6 text-cream/60">
+        Browse by topic or follow a thread across the archive.
+      </p>
+    </header>
+
+    <section class="mt-10">
+      <h2 class="text-xs uppercase tracking-[0.2em] text-cream/55">
+        Categories
+      </h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        {
+          categories.map((category) => (
+            <a
+              href={`/categories/${category.slug}/`}
+              class="rounded-full border border-cream/20 px-4 py-2 text-xs text-cream/75 transition-colors hover:border-accent hover:text-accent"
+            >
+              {category.name}
+              <span class="ml-2 text-cream/55">{category.count}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-xs uppercase tracking-[0.2em] text-cream/55">Tags</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        {
+          tags.map((tag) => (
+            <a
+              href={`/tags/${tag.slug}/`}
+              class="rounded-full border border-cream/20 px-4 py-2 text-xs text-cream/75 transition-colors hover:border-accent hover:text-accent"
+            >
+              #{tag.name}
+              <span class="ml-2 text-cream/55">{tag.count}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

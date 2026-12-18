@@ -1,0 +1,65 @@
+---
+import { siteConfig } from "../../site.config";
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  pathname === href || (href !== "/" && pathname.startsWith(href));
+---
+
+<header
+  class="relative z-20 mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-5 md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:px-8"
+>
+  <nav
+    aria-label="Primary"
+    class="order-2 flex flex-wrap gap-2 md:order-1"
+  >
+    {
+      siteConfig.nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isActive(item.href) ? "page" : undefined}
+          class:list={[
+            "rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.16em] transition-colors",
+            isActive(item.href)
+              ? "border-accent text-accent"
+              : "border-cream/20 text-cream/65 hover:border-accent hover:text-accent",
+          ]}
+        >
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <a
+    href="/"
+    class="order-1 w-full text-center text-sm font-semibold uppercase tracking-[0.35em] text-cream md:order-2 md:w-auto"
+    aria-label={`${siteConfig.site.title} home`}
+  >
+    {siteConfig.site.title}
+  </a>
+
+  <div class="order-3 flex items-center justify-end gap-2">
+    {
+      siteConfig.features.search && (
+        <button
+          type="button"
+          data-search-open
+          class="rounded-full border border-cream/20 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-cream/65 transition-colors hover:border-accent hover:text-accent"
+        >
+          Find <span class="text-cream/55">[F]</span>
+        </button>
+      )
+    }
+    {
+      siteConfig.features.rss && (
+        <a
+          href="/rss.xml"
+          class="rounded-full border border-accent/70 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-accent transition-colors hover:bg-accent hover:text-ink"
+        >
+          Subscribe
+        </a>
+      )
+    }
+  </div>
+</header>

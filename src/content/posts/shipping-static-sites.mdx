@@ -1,0 +1,22 @@
+---
+title: "Shipping Static Sites with GitHub Pages"
+date: 2026-11-28
+tags: ["GitHub Pages", "Build", "CI", "Web"]
+category: "Tools"
+description: "A small deployment workflow for an Astro site with no servers to babysit."
+draft: false
+---
+
+GitHub Pages is a good fit for a personal blog: the output is static, the hosting is free, and the deploy path is easy to understand.
+
+This repository uses a GitHub Actions workflow with two jobs. The build job installs dependencies, runs the Astro build, and uploads the `dist` directory as a Pages artifact. The deploy job publishes that artifact to the `github-pages` environment.
+
+## The important settings
+
+In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The workflow needs `pages: write` and `id-token: write` permissions, plus a concurrency group so older deployments do not race newer ones.
+
+Because this is a user site at `e1l1ya.github.io`, the site lives at the domain root. No base path is needed in the Astro config.
+
+## Keep the pipeline boring
+
+The best deployment pipeline is the one you do not think about. Push a post, let the workflow run, and check the live URL. If something breaks, the build log is the first place to look.

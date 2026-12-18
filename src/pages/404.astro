@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="404"
+  description="The page you were looking for does not exist."
+  noindex
+>
+  <div
+    class="mx-auto flex min-h-[60vh] w-full max-w-3xl flex-col items-start justify-center px-5 py-16 md:px-8"
+  >
+    <p class="text-[10px] uppercase tracking-[0.2em] text-cream/55">
+      Not found
+    </p>
+    <h1 class="mt-3 text-5xl font-medium tracking-tight text-cream">404</h1>
+    <p class="mt-4 max-w-md text-sm leading-6 text-cream/60">
+      This page does not exist. Try the archive or head back to the radar.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="rounded-full border border-accent/70 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-accent hover:bg-accent hover:text-ink"
+      >
+        Home
+      </a>
+      <a
+        href="/posts/"
+        class="rounded-full border border-cream/20 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-cream/70 hover:border-accent hover:text-accent"
+      >
+        Posts
+      </a>
+    </div>
+  </div>
+</BaseLayout>

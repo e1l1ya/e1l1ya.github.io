@@ -1,0 +1,22 @@
+---
+title: "Designing with Tailwind v4 Tokens"
+date: 2026-12-05
+tags: ["Tailwind", "SVG", "Design Systems"]
+category: "Design"
+description: "A CSS-first token setup keeps the radar theme consistent without a pile of custom styles."
+draft: false
+---
+
+Tailwind v4 makes the token layer feel closer to the design itself. Instead of spreading colors and fonts across a JavaScript config, the theme lives in CSS with `@theme`.
+
+For this site, the palette is deliberately narrow: a warm near-black background, cream text, muted beige lines, and one brass accent. Those tokens are shared by the page chrome, article typography, and the radar SVG.
+
+## Utility classes first
+
+Most layout and spacing comes from utility classes. Custom CSS is reserved for things utilities cannot express cleanly: the SVG draw-in animation, hover dimming states, and reduced-motion overrides.
+
+Keeping the custom layer small makes the template easier to reuse. Changing the palette in the config file updates the whole site without hunting through component styles.
+
+## Explicit borders and static names
+
+Two small conventions prevent surprises: use explicit border colors such as `border-cream/15`, and keep class names static so Tailwind can see them during the build. Both are especially useful when a component has several visual states.
