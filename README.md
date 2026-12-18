@@ -13,7 +13,7 @@ This is a personal writing site, not a product or service. It has no accounts, c
 
 ## Run locally
 
-Requires Node.js 22.19 or newer.
+Requires Node.js 22.23.4 or newer.
 
 ```bash
 npm install
