@@ -1,0 +1,74 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  code: string;
+  eyebrow: string;
+  title: string;
+  href: string;
+  linkLabel?: string;
+  className?: string;
+  delay?: number;
+}
+
+const {
+  id,
+  code,
+  eyebrow,
+  title,
+  href,
+  linkLabel = "Open module",
+  className = "",
+  delay = 0,
+} = Astro.props;
+---
+
+<section
+  class:list={["hud-panel-shell group hud-reveal relative", className]}
+  style={`--reveal-delay:${delay}ms`}
+  data-module={id}
+>
+  <div class="hud-panel-inner relative flex h-full flex-col p-5 md:p-6">
+    <span class="hud-bracket hud-bracket-tl"></span>
+    <span class="hud-bracket hud-bracket-tr"></span>
+    <span class="hud-bracket hud-bracket-bl"></span>
+    <span class="hud-bracket hud-bracket-br"></span>
+
+    <header class="flex items-start justify-between gap-3 border-b border-hud-line/70 pb-3">
+      <div class="min-w-0">
+        <p class="font-mono text-[9px] uppercase tracking-[0.28em] text-hud-green">
+          {code} // {eyebrow}
+        </p>
+        <h2
+          class="mt-1 truncate font-display text-2xl font-semibold uppercase tracking-[0.06em] text-hud-text transition-colors group-hover:text-hud-lime"
+        >
+          {title}
+        </h2>
+      </div>
+      <span class="hud-chip shrink-0">{id.toUpperCase()}</span>
+    </header>
+
+    <div class="mt-4 flex-1 space-y-3.5">
+      <slot />
+    </div>
+
+    <footer
+      class="mt-5 flex items-center justify-between gap-3 border-t border-hud-line/60 pt-3"
+    >
+      <a
+        href={href}
+        class="group/link inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-hud-lime transition-colors hover:text-hud-mint"
+      >
+        {linkLabel}
+        <Icon
+          name="arrow-right"
+          class="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1"
+        />
+      </a>
+      <span class="font-mono text-[8px] uppercase tracking-[0.22em] text-hud-dim">
+        CH-{code}
+      </span>
+    </footer>
+  </div>
+</section>

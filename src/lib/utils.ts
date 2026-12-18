@@ -1,5 +1,3 @@
-import { siteConfig } from "../../site.config";
-
 export function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -9,19 +7,14 @@ export function slugify(value: string): string {
 }
 
 export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  if (Number.isNaN(date.getTime())) return "UNKNOWN";
+  return date.toISOString().slice(0, 10).replaceAll("-", ".");
 }
 
-export function isExternalHref(href: string): boolean {
-  return /^https?:\/\//.test(href) || href.startsWith("mailto:");
+export function padNumber(value: number, length = 2): string {
+  return String(value).padStart(length, "0");
 }
 
-export function absoluteUrl(path: string, site?: URL | string): string {
-  const base = site ? new URL(site.toString()) : new URL(siteConfig.site.url);
-  return new URL(path, base).toString();
+export function formatCount(value: number): string {
+  return value.toLocaleString("en-US");
 }

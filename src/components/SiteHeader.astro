@@ -1,65 +1,77 @@
 ---
+import BrandMark from "./BrandMark.astro";
 import { siteConfig } from "../../site.config";
 
 const pathname = Astro.url.pathname;
 const isActive = (href: string) =>
-  pathname === href || (href !== "/" && pathname.startsWith(href));
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href);
 ---
 
-<header
-  class="relative z-20 mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-5 md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:px-8"
->
-  <nav
-    aria-label="Primary"
-    class="order-2 flex flex-wrap gap-2 md:order-1"
+<header class="sticky top-0 z-30 border-b border-hud-line/70 bg-hud-bg/80 backdrop-blur-md">
+  <div
+    class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 md:px-12 lg:px-20"
   >
-    {
-      siteConfig.nav.map((item) => (
-        <a
-          href={item.href}
-          aria-current={isActive(item.href) ? "page" : undefined}
-          class:list={[
-            "rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.16em] transition-colors",
-            isActive(item.href)
-              ? "border-accent text-accent"
-              : "border-cream/20 text-cream/65 hover:border-accent hover:text-accent",
-          ]}
+    <a
+      href="/"
+      class="group flex items-center gap-3"
+      aria-label={`${siteConfig.site.title} home`}
+    >
+      <BrandMark class="h-8 w-8 text-hud-lime transition-transform duration-500 group-hover:rotate-45" />
+      <span class="flex flex-col leading-none">
+        <span
+          class="font-display text-lg font-semibold uppercase tracking-[0.22em] text-hud-mint text-glow"
         >
-          {item.label}
-        </a>
-      ))
-    }
-  </nav>
+          {siteConfig.site.title}
+        </span>
+        <span
+          class="mt-1 font-mono text-[8px] uppercase tracking-[0.28em] text-hud-dim"
+        >
+          Personal Console
+        </span>
+      </span>
+    </a>
 
-  <a
-    href="/"
-    class="order-1 w-full text-center text-sm font-semibold uppercase tracking-[0.35em] text-cream md:order-2 md:w-auto"
-    aria-label={`${siteConfig.site.title} home`}
-  >
-    {siteConfig.site.title}
-  </a>
+    <nav
+      class="order-3 flex w-full items-center gap-1 overflow-x-auto pb-1 md:order-2 md:ml-auto md:w-auto md:pb-0"
+      aria-label="Primary"
+    >
+      {
+        siteConfig.nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={["hud-nav-link", isActive(item.href) && "is-active"]}
+          >
+            <span class="text-[8px] text-hud-dim">{item.code}</span>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
 
-  <div class="order-3 flex items-center justify-end gap-2">
-    {
-      siteConfig.features.search && (
-        <button
-          type="button"
-          data-search-open
-          class="rounded-full border border-cream/20 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-cream/65 transition-colors hover:border-accent hover:text-accent"
-        >
-          Find <span class="text-cream/55">[F]</span>
-        </button>
-      )
-    }
-    {
-      siteConfig.features.rss && (
-        <a
-          href="/rss.xml"
-          class="rounded-full border border-accent/70 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-accent transition-colors hover:bg-accent hover:text-ink"
-        >
-          Subscribe
-        </a>
-      )
-    }
+    <div class="order-2 ml-auto flex items-center gap-2 md:order-3 md:ml-0">
+      <span
+        class="hidden items-center gap-2 border border-hud-line/70 bg-hud-panel/60 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-[0.2em] text-hud-muted sm:flex"
+      >
+        <span class="hud-status-dot"></span>
+        SYS ONLINE
+        <span class="text-hud-dim">//</span>
+        <span data-hud-clock>UTC 00:00:00</span>
+      </span>
+    </div>
   </div>
 </header>
+
+<script>
+  (() => {
+    const clock = document.querySelector<HTMLElement>("[data-hud-clock]");
+    if (!clock) return;
+
+    const update = () => {
+      clock.textContent = `UTC ${new Date().toISOString().slice(11, 19)}`;
+    };
+
+    update();
+    window.setInterval(update, 1000);
+  })();
+</script>

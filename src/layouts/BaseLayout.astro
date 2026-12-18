@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
-import BaseHead from "../components/BaseHead.astro";
-import SearchDialog from "../components/SearchDialog.astro";
+import HudFrame from "../components/HudFrame.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { siteConfig } from "../../site.config";
@@ -20,7 +19,7 @@ interface Props {
 const {
   title,
   description,
-  image,
+  image = "/og-default.png",
   article = false,
   publishedTime,
   tags,
@@ -28,44 +27,65 @@ const {
   showFooter = true,
 } = Astro.props;
 
-const themeStyle = [
-  `--color-ink:${siteConfig.theme.colors.background}`,
-  `--color-cream:${siteConfig.theme.colors.foreground}`,
-  `--color-muted:${siteConfig.theme.colors.muted}`,
-  `--color-line:${siteConfig.theme.colors.line}`,
-  `--color-accent:${siteConfig.theme.colors.accent}`,
-  `--color-panel:${siteConfig.theme.colors.panel}`,
-].join(";");
+const fullTitle =
+  title === siteConfig.site.title
+    ? `${siteConfig.site.title} // Personal Command Hub`
+    : `${title} // ${siteConfig.site.title}`;
+const canonical = new URL(Astro.url.pathname, siteConfig.site.url).href;
+const ogImage = new URL(image, siteConfig.site.url).href;
 ---
 
 <!doctype html>
-<html lang={siteConfig.site.locale} class="no-js" style={themeStyle}>
+<html lang={siteConfig.site.locale}>
   <head>
-    <BaseHead
-      title={title}
-      description={description}
-      image={image}
-      article={article}
-      publishedTime={publishedTime}
-      tags={tags}
-      noindex={noindex}
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#050a06" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
     />
-    <script is:inline>
-      document.documentElement.classList.replace("no-js", "js");
-    </script>
+
+    <title>{fullTitle}</title>
+
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={siteConfig.site.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {article && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+    {noindex && <meta name="robots" content="noindex" />}
+    <slot name="head" />
   </head>
-  <body class="min-h-screen bg-ink text-cream antialiased">
+  <body class="min-h-screen bg-hud-bg text-hud-text antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:border focus:border-accent focus:bg-ink focus:px-4 focus:py-2 focus:text-[11px] focus:uppercase focus:tracking-[0.16em] focus:text-accent"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-hud-lime focus:bg-hud-bg focus:px-4 focus:py-2 focus:font-mono focus:text-[10px] focus:uppercase focus:tracking-[0.18em] focus:text-hud-lime"
     >
       Skip to content
     </a>
-    <SiteHeader />
-    <main id="main">
-      <slot />
-    </main>
-    {showFooter && <SiteFooter />}
-    {siteConfig.features.search && <SearchDialog />}
+
+    <HudFrame />
+
+    <div class="hud-shell flex min-h-screen flex-col">
+      <SiteHeader />
+      <main id="main" class="flex-1">
+        <slot />
+      </main>
+      {showFooter && <SiteFooter />}
+    </div>
   </body>
 </html>

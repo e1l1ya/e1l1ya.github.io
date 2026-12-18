@@ -1,55 +1,123 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { siteConfig } from "../../site.config";
+import Icon from "../components/Icon.astro";
+import { render } from "astro:content";
+import { getProjects } from "../lib/projects";
+import { formatCount, formatDate, padNumber } from "../lib/utils";
+
+const { entry, projects, githubLive } = await getProjects();
+const { Content } = await render(entry);
+const page = entry.data;
+const totalStars = projects.reduce((total, project) => total + (project.stars ?? 0), 0);
+const totalForks = projects.reduce((total, project) => total + (project.forks ?? 0), 0);
 ---
 
-<BaseLayout
-  title="Projects"
-  description="Projects and tools connected to e1l1ya."
->
-  <div class="mx-auto w-full max-w-5xl px-5 pb-16 pt-8 md:px-8">
-    <header class="border-b border-cream/15 pb-8">
-      <p class="text-[10px] uppercase tracking-[0.2em] text-cream/55">
-        Workbench
-      </p>
-      <h1 class="mt-3 text-3xl font-medium tracking-tight text-cream md:text-5xl">
-        Projects
-      </h1>
-      <p class="mt-4 max-w-2xl text-sm leading-6 text-cream/60">
-        Projects, tools, and side experiments. Edit the list in
-        <code class="rounded bg-panel px-1.5 py-0.5 text-cream"
-          >site.config.ts</code
-        >.
-      </p>
+<BaseLayout title={page.title} description={page.summary}>
+  <div class="mx-auto w-full max-w-[1320px] px-5 pb-20 pt-10 md:px-12 lg:px-20">
+    <header>
+      <p class="hud-kicker">{page.eyebrow}</p>
+      <div class="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <h1
+            class="font-display text-4xl font-semibold uppercase tracking-[0.04em] text-hud-mint text-glow md:text-6xl"
+          >
+            {page.title}
+          </h1>
+          <p class="mt-4 text-sm leading-7 text-hud-muted md:text-base">
+            {page.summary}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="hud-chip">{padNumber(projects.length)} Repos</span>
+          <span class="hud-chip">{formatCount(totalStars)} Stars</span>
+          <span class="hud-chip">{formatCount(totalForks)} Forks</span>
+          <span
+            class:list={[
+              "hud-chip",
+              githubLive ? "text-hud-lime" : "text-hud-amber",
+            ]}
+          >
+            {githubLive ? "GitHub API live" : "Local fallback"}
+          </span>
+        </div>
+      </div>
     </header>
 
-    <div class="mt-8 grid gap-5 md:grid-cols-2">
+    <section class="mt-8 grid gap-5 lg:grid-cols-2">
       {
-        siteConfig.projects.map((project) => (
-          <article class="rounded-2xl border border-cream/15 bg-panel/60 p-5">
-            <h2 class="text-lg font-medium tracking-tight text-cream">
-              <a
-                href={project.href}
-                target="_blank"
-                rel="noreferrer"
-                class="hover:text-accent"
-              >
-                {project.name}
-              </a>
-            </h2>
-            <p class="mt-2 text-sm leading-6 text-cream/60">
-              {project.description}
-            </p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <span class="rounded-full border border-cream/15 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-cream/55">
-                  {tag}
+        projects.map((project) => (
+          <article class="hud-panel-shell group relative">
+            <div class="hud-panel-inner relative flex h-full flex-col p-5 md:p-6">
+              <span class="hud-bracket hud-bracket-tl"></span>
+              <span class="hud-bracket hud-bracket-tr"></span>
+              <span class="hud-bracket hud-bracket-bl"></span>
+              <span class="hud-bracket hud-bracket-br"></span>
+
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-mono text-[9px] uppercase tracking-[0.24em] text-hud-green">
+                    Repo // {project.pinned ? "Pinned" : "Indexed"}
+                  </p>
+                  <h2 class="mt-1 truncate font-display text-2xl font-semibold uppercase tracking-[0.04em] text-hud-text transition-colors group-hover:text-hud-lime">
+                    <a href={project.url} target="_blank" rel="noreferrer">
+                      {project.name}
+                    </a>
+                  </h2>
+                </div>
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${project.name} on GitHub`}
+                  class="flex h-9 w-9 shrink-0 items-center justify-center border border-hud-line text-hud-muted transition-colors hover:border-hud-lime hover:text-hud-lime"
+                >
+                  <Icon name="arrow-up-right" class="h-4 w-4" />
+                </a>
+              </div>
+
+              <p class="mt-3 flex-1 text-sm leading-6 text-hud-muted">
+                {project.description || "No description provided."}
+              </p>
+
+              {project.topics.length > 0 && (
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  {project.topics.map((topic) => (
+                    <span class="hud-tag">#{topic}</span>
+                  ))}
+                </div>
+              )}
+
+              <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hud-line/60 pt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-hud-dim">
+                {project.language && (
+                  <span class="flex items-center gap-1.5">
+                    <span class="hud-lang-dot"></span>
+                    {project.language}
+                  </span>
+                )}
+                <span class="flex items-center gap-1">
+                  <Icon name="star" class="h-3 w-3" />
+                  {project.stars ?? 0}
                 </span>
-              ))}
+                <span class="flex items-center gap-1">
+                  <Icon name="fork" class="h-3 w-3" />
+                  {project.forks ?? 0}
+                </span>
+                {project.updatedAt && (
+                  <span class="flex items-center gap-1">
+                    <Icon name="clock" class="h-3 w-3" />
+                    Updated {formatDate(new Date(project.updatedAt))}
+                  </span>
+                )}
+                {project.archived && <span class="text-hud-amber">Archived</span>}
+              </div>
             </div>
           </article>
         ))
       }
+    </section>
+
+    <div class="hud-prose mt-10 max-w-3xl">
+      <Content />
     </div>
   </div>
 </BaseLayout>

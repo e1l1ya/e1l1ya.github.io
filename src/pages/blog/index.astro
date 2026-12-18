@@ -1,0 +1,271 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getEntry, render } from "astro:content";
+import { getAllTags, getPosts, getTotalWords } from "../../lib/posts";
+import { formatCount, padNumber } from "../../lib/utils";
+
+const pageEntry = await getEntry("blogPage", "blog");
+if (!pageEntry) throw new Error("Missing content/blog.md");
+
+const { Content } = await render(pageEntry);
+const page = pageEntry.data;
+const posts = await getPosts();
+const tags = getAllTags(posts);
+const totalWords = getTotalWords(posts);
+---
+
+<BaseLayout title={page.title} description={page.summary}>
+  <div
+    class="mx-auto w-full max-w-[1320px] px-5 pb-20 pt-10 md:px-12 lg:px-20"
+    data-blog-archive
+  >
+    <header>
+      <p class="hud-kicker">{page.eyebrow}</p>
+      <div class="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <h1
+            class="font-display text-4xl font-semibold uppercase tracking-[0.04em] text-hud-mint text-glow md:text-6xl"
+          >
+            {page.title}
+          </h1>
+          <p class="mt-4 text-sm leading-7 text-hud-muted md:text-base">
+            {page.summary}
+          </p>
+        </div>
+        <dl class="grid grid-cols-3 gap-2">
+          <div class="hud-stat">
+            <dt>Entries</dt>
+            <dd>{padNumber(posts.length)}</dd>
+          </div>
+          <div class="hud-stat">
+            <dt>Tags</dt>
+            <dd>{padNumber(tags.length)}</dd>
+          </div>
+          <div class="hud-stat">
+            <dt>Words</dt>
+            <dd>{formatCount(totalWords)}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <section
+      class="mt-8 border-y border-hud-line/70 py-5"
+      data-blog-toolbar
+      aria-label="Search and filter posts"
+    >
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+        <div class="relative flex-1" role="search">
+          <Icon
+            name="search"
+            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hud-green"
+          />
+          <label for="blog-search" class="sr-only">Search blog posts</label>
+          <input
+            id="blog-search"
+            data-blog-search
+            type="search"
+            class="hud-input pl-10 pr-12"
+            placeholder="SEARCH TITLE, SUMMARY, TAGS, BODY..."
+            autocomplete="off"
+          />
+          <kbd
+            class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 border border-hud-line px-1.5 py-0.5 font-mono text-[9px] text-hud-dim sm:block"
+          >
+            /
+          </kbd>
+        </div>
+        <div class="flex items-center gap-3">
+          <span
+            class="font-mono text-[9px] uppercase tracking-[0.2em] text-hud-dim"
+            data-result-count
+            aria-live="polite"
+          >
+            SHOWING {padNumber(posts.length)} / {padNumber(posts.length)}
+          </span>
+          <button type="button" data-clear-filters class="hud-button">
+            Clear filters
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="mr-1 font-mono text-[9px] uppercase tracking-[0.24em] text-hud-green">
+          Tags //
+        </span>
+        <button
+          type="button"
+          data-tag-filter=""
+          class="hud-filter-tag is-active"
+          aria-pressed="true"
+        >
+          All <span>{posts.length}</span>
+        </button>
+        {
+          tags.map((tag) => (
+            <button
+              type="button"
+              data-tag-filter={tag.slug}
+              class="hud-filter-tag"
+              aria-pressed="false"
+            >
+              #{tag.name} <span>{tag.count}</span>
+            </button>
+          ))
+        }
+        <a
+          href="/blog/tags/"
+          class="ml-auto inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.18em] text-hud-muted transition-colors hover:text-hud-lime"
+        >
+          Tag index
+          <Icon name="arrow-up-right" class="h-3 w-3" />
+        </a>
+      </div>
+    </section>
+
+    <div class="mt-6 grid gap-5" data-post-list>
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+
+    <div
+      class="mt-6 hidden border border-dashed border-hud-line bg-hud-panel/60 p-10 text-center"
+      data-empty-state
+    >
+      <p class="font-display text-2xl font-semibold uppercase tracking-[0.08em] text-hud-muted">
+        No matching transmissions
+      </p>
+      <p class="mt-2 text-xs text-hud-dim">
+        Adjust the search query or clear the active tag filter.
+      </p>
+      <button type="button" data-clear-filters class="hud-button mt-5">
+        Reset filters
+      </button>
+    </div>
+
+    <div class="hud-prose mt-10 max-w-3xl">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>("[data-blog-archive]");
+    if (!root) return;
+
+    const cards = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-post-card]"),
+    );
+    const searchInput = root.querySelector<HTMLInputElement>("[data-blog-search]");
+    const tagButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-tag-filter]"),
+    );
+    const clearButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-clear-filters]"),
+    );
+    const countEl = root.querySelector<HTMLElement>("[data-result-count]");
+    const emptyEl = root.querySelector<HTMLElement>("[data-empty-state]");
+    const params = new URLSearchParams(window.location.search);
+
+    let query = params.get("q") ?? "";
+    let activeTag = (params.get("tag") ?? "").toLowerCase().trim();
+
+    if (searchInput) searchInput.value = query;
+
+    const normalize = (value: string) => value.toLowerCase().trim();
+
+    const applyFilters = (updateUrl = true) => {
+      const normalizedQuery = normalize(query);
+      let visible = 0;
+
+      for (const card of cards) {
+        const cardTags = (card.dataset.tags ?? "").split("|").filter(Boolean);
+        const cardSearch = card.dataset.search ?? "";
+        const matchesTag = !activeTag || cardTags.includes(activeTag);
+        const matchesQuery =
+          !normalizedQuery || cardSearch.includes(normalizedQuery);
+        const matches = matchesTag && matchesQuery;
+
+        card.classList.toggle("hidden", !matches);
+        if (matches) visible += 1;
+      }
+
+      if (countEl) {
+        countEl.textContent = `SHOWING ${String(visible).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+      }
+
+      if (emptyEl) emptyEl.classList.toggle("hidden", visible > 0);
+
+      for (const button of tagButtons) {
+        const tag = button.dataset.tagFilter ?? "";
+        const isActive = tag === activeTag;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      }
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (query.trim()) url.searchParams.set("q", query.trim());
+        else url.searchParams.delete("q");
+        if (activeTag) url.searchParams.set("tag", activeTag);
+        else url.searchParams.delete("tag");
+        window.history.replaceState({}, "", url);
+      }
+    };
+
+    searchInput?.addEventListener("input", () => {
+      query = searchInput.value;
+      applyFilters();
+    });
+
+    for (const button of tagButtons) {
+      button.addEventListener("click", () => {
+        const tag = button.dataset.tagFilter ?? "";
+        activeTag = tag === "" ? "" : activeTag === tag ? "" : tag;
+        applyFilters();
+      });
+    }
+
+    for (const button of clearButtons) {
+      button.addEventListener("click", () => {
+        query = "";
+        activeTag = "";
+        if (searchInput) searchInput.value = "";
+        applyFilters();
+        searchInput?.focus();
+      });
+    }
+
+    root.querySelectorAll<HTMLAnchorElement>("[data-tag-link]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        activeTag = link.dataset.tagLink ?? "";
+        applyFilters();
+        root
+          .querySelector<HTMLElement>("[data-blog-toolbar]")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      searchInput?.focus();
+    });
+
+    applyFilters(false);
+  })();
+</script>

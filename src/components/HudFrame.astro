@@ -1,0 +1,17 @@
+---
+import { siteConfig } from "../../site.config";
+---
+
+<div class="pointer-events-none fixed inset-0 z-20 hidden lg:block" aria-hidden="true">
+  <span class="hud-corner tl"></span>
+  <span class="hud-corner tr"></span>
+  <span class="hud-corner bl"></span>
+  <span class="hud-corner br"></span>
+
+  <aside class="telemetry-rail left">
+    {siteConfig.telemetry.map((item) => <span>{item.label} // {item.value}</span>)}
+  </aside>
+  <aside class="telemetry-rail right">
+    {siteConfig.telemetry.map((item) => <span>{item.label} // {item.value}</span>)}
+  </aside>
+</div>

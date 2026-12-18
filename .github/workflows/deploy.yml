@@ -1,4 +1,12 @@
-name: Deploy to GitHub Pages
+name: Build and Deploy to GitHub Pages
+
+# Builds the static Astro site on every push and publishes it to
+# https://e1l1ya.github.io  (repo: e1l1ya/e1l1ya.github.io, root base path "/").
+#
+# One-time setup in the GitHub UI (cannot be automated with the default token):
+#   Settings -> Pages -> Build and deployment -> Source -> "GitHub Actions".
+# Without that, the "Configure Pages" step below will fail with a message
+# telling you to enable Pages.
 
 on:
   push:
@@ -16,13 +24,14 @@ concurrency:
 
 jobs:
   build:
+    name: Build site
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -32,16 +41,20 @@ jobs:
 
       - name: Build site
         run: npm run build
+        env:
+          # Raises the GitHub API rate limit for optional repo enrichment at build time.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
   deploy:
+    name: Deploy
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -50,4 +63,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

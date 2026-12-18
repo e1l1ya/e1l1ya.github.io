@@ -1,16 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0b0a08"/>
-  <g fill="none" stroke="#efe6cf">
-    <circle cx="600" cy="315" r="210" stroke-opacity=".3" stroke-width="2"/>
-    <circle cx="600" cy="315" r="130" stroke-opacity=".2" stroke-width="2"/>
-    <path d="M600 105v420M390 315h420" stroke-opacity=".12" stroke-width="2"/>
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#173d1d" stop-opacity=".8"/>
+      <stop offset="55%" stop-color="#08110a" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#050a06" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#8df33b" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="#050a06"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+
+  <g fill="none" stroke="#8df33b">
+    <circle cx="600" cy="315" r="260" stroke-opacity=".12" stroke-dasharray="3 10"/>
+    <circle cx="600" cy="315" r="205" stroke-opacity=".18" stroke-dasharray="28 16 4 16"/>
+    <circle cx="600" cy="315" r="150" stroke-opacity=".12"/>
   </g>
-  <g stroke="#d8b56d" stroke-width="3">
-    <path d="M600 315L600 125"/>
-    <path d="M600 315L780 230"/>
-    <path d="M600 315L690 470"/>
-    <path d="M600 315L455 430"/>
+
+  <g fill="none" stroke="#8df33b" stroke-width="2" stroke-dasharray="7 9" stroke-opacity=".55">
+    <path d="M560 275V185H300V115"/>
+    <path d="M640 275V185H900V115"/>
+    <path d="M560 355V445H300V515"/>
+    <path d="M640 355V445H900V515"/>
   </g>
-  <text x="600" y="78" text-anchor="middle" fill="#efe6cf" font-family="ui-monospace, monospace" font-size="28" letter-spacing="12">E1L1YA</text>
-  <text x="600" y="570" text-anchor="middle" fill="#b8ad95" font-family="ui-monospace, monospace" font-size="20" letter-spacing="4">NOTES ON CODE, SYSTEMS, AND MAKING THINGS</text>
+
+  <g fill="#08110a" stroke="#8df33b" stroke-opacity=".35">
+    <rect x="64" y="56" width="220" height="86"/>
+    <rect x="916" y="56" width="220" height="86"/>
+    <rect x="64" y="488" width="220" height="86"/>
+    <rect x="916" y="488" width="220" height="86"/>
+  </g>
+  <g font-family="IBM Plex Mono, Consolas, monospace" font-size="12" letter-spacing="3" fill="#7da27b">
+    <text x="82" y="86">01 // OPERATIONS</text>
+    <text x="934" y="86">02 // ANALYSIS</text>
+    <text x="82" y="518">03 // COMMUNICATIONS</text>
+    <text x="934" y="518">04 // LEADERSHIP</text>
+  </g>
+  <g font-family="Chakra Petch, Arial Narrow, sans-serif" font-size="24" font-weight="600" letter-spacing="3" fill="#d9f2c9">
+    <text x="82" y="118">BLOG</text>
+    <text x="934" y="118">PROJECTS</text>
+    <text x="82" y="550">CONTACT</text>
+    <text x="934" y="550">ABOUT</text>
+  </g>
+
+  <g filter="url(#glow)">
+    <polygon points="510,205 690,205 790,305 790,415 690,515 510,515 410,415 410,305" fill="#07110a" stroke="#8df33b" stroke-width="2"/>
+  </g>
+  <polygon points="520,225 680,225 770,315 770,405 680,495 520,495 430,405 430,315" fill="none" stroke="#55c428" stroke-opacity=".5"/>
+
+  <text x="600" y="292" text-anchor="middle" fill="#55c428" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" letter-spacing="5">NODE // 00</text>
+  <text x="600" y="348" text-anchor="middle" fill="#c8ff9b" font-family="Chakra Petch, Arial Narrow, sans-serif" font-size="54" font-weight="700" letter-spacing="8">e1l1ya</text>
+  <text x="600" y="382" text-anchor="middle" fill="#7da27b" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" letter-spacing="4">PERSONAL COMMAND HUB</text>
+  <rect x="522" y="410" width="156" height="32" fill="#8df33b" fill-opacity=".08" stroke="#8df33b" stroke-opacity=".4"/>
+  <circle cx="542" cy="426" r="4" fill="#8df33b"/>
+  <text x="558" y="431" fill="#8df33b" font-family="IBM Plex Mono, Consolas, monospace" font-size="11" letter-spacing="3">SYS ONLINE</text>
+
+  <text x="600" y="594" text-anchor="middle" fill="#4b6b4d" font-family="IBM Plex Mono, Consolas, monospace" font-size="12" letter-spacing="4">TACTICAL NOTES // CODE // SYSTEMS // SECURITY</text>
 </svg>

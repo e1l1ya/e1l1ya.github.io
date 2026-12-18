@@ -1,110 +1,349 @@
 ---
-import CropMarks from "../components/CropMarks.astro";
-import Radar from "../components/Radar.astro";
-import RadarFallback from "../components/RadarFallback.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import {
-  getAllTags,
-  getCategories,
-  getPosts,
-  getStats,
-} from "../lib/posts";
+import HudCore from "../components/HudCore.astro";
+import HudModule from "../components/HudModule.astro";
+import Icon from "../components/Icon.astro";
+import { getEntry } from "astro:content";
+import { getAllTags, getPosts, getTotalWords } from "../lib/posts";
+import { getProjects } from "../lib/projects";
+import { buildContactLinks } from "../lib/contact";
+import { formatCount, formatDate, padNumber } from "../lib/utils";
 import { siteConfig } from "../../site.config";
 
 const posts = await getPosts();
-const categories = getCategories(posts);
 const tags = getAllTags(posts);
-const stats = getStats(posts, categories, tags);
+const { projects, githubLive } = await getProjects();
+const aboutEntry = await getEntry("about", "about");
+const contactEntry = await getEntry("contact", "contact");
+
+if (!aboutEntry) throw new Error("Missing content/about.md");
+if (!contactEntry) throw new Error("Missing content/contact.md");
+
+const about = aboutEntry.data;
+const contact = contactEntry.data;
+const contactLinks = buildContactLinks(contact);
+const latestPost = posts[0];
+const featuredProjects = [
+  ...projects.filter((project) => project.pinned),
+  ...projects.filter((project) => !project.pinned),
+].slice(0, 2);
+const featuredTags = tags.slice(0, 4);
+const totalWords = getTotalWords(posts);
 ---
 
-<BaseLayout
-  title={siteConfig.site.title}
-  description={siteConfig.site.description}
-  showFooter={false}
->
-  <CropMarks />
-
-  <div
-    class="relative mx-auto flex min-h-[calc(100vh-92px)] w-full max-w-[1400px] flex-col px-5 pb-6 md:px-8"
-  >
-    <div
-      class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-cream/55"
-    >
-      <span data-coords aria-hidden="true">X 0000 · Y 0000</span>
-      <span class="md:hidden">Radar</span>
-    </div>
-
-    <div class="flex flex-1 flex-col justify-center py-4">
-      <div class="radar-shell">
-        <Radar categories={categories} />
-      </div>
-      <div class="radar-fallback">
-        <RadarFallback categories={categories} />
-      </div>
-    </div>
-
-    <div
-      class="mt-6 flex flex-col gap-4 border-t border-cream/15 pt-4 md:flex-row md:items-end md:justify-between"
-    >
-      <div class="max-w-md">
-        <p class="text-xs leading-5 text-cream/80">
-          {siteConfig.site.tagline}
-        </p>
-        <div
-          class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[10px] uppercase tracking-[0.14em] text-cream/55"
+<BaseLayout title={siteConfig.site.title} description={about.summary}>
+  <div class="mx-auto w-full max-w-[1440px] px-5 pb-16 pt-8 md:px-12 lg:px-20">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="hud-kicker">Tactical Personal Console // Node 00</p>
+        <h1
+          class="mt-2 font-display text-3xl font-semibold uppercase tracking-[0.05em] text-hud-mint text-glow md:text-5xl"
         >
-          {
-            siteConfig.quickLinks.map((link) => (
-              <a
-                href={link.href}
-                target={link.external ? "_blank" : undefined}
-                rel={link.external ? "noreferrer" : undefined}
-                class="transition-colors hover:text-accent"
+          Command <span class="text-hud-lime">Hub</span>
+        </h1>
+      </div>
+      <div
+        class="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-hud-dim"
+      >
+        <span class="hud-chip">04 Modules</span>
+        <span class="hud-chip">01 Core</span>
+        <span class="hud-chip">Live Telemetry</span>
+      </div>
+    </div>
+
+    <section class="hud-stage-grid" aria-label="Command hub modules">
+      <svg
+        class="hud-connectors"
+        viewBox="0 0 1200 828"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <g data-connector="blog">
+          <path
+            class="hud-connector-glow"
+            d="M 560 360 L 560 270 L 360 270 L 360 190"
+          ></path>
+          <path
+            class="hud-connector"
+            d="M 560 360 L 560 270 L 360 270 L 360 190"
+          ></path>
+          <circle class="hud-connector-node" cx="560" cy="360" r="4"></circle>
+          <circle class="hud-connector-node" cx="360" cy="190" r="5"></circle>
+        </g>
+        <g data-connector="projects">
+          <path
+            class="hud-connector-glow"
+            d="M 640 360 L 640 270 L 840 270 L 840 190"
+          ></path>
+          <path
+            class="hud-connector"
+            d="M 640 360 L 640 270 L 840 270 L 840 190"
+          ></path>
+          <circle class="hud-connector-node" cx="640" cy="360" r="4"></circle>
+          <circle class="hud-connector-node" cx="840" cy="190" r="5"></circle>
+        </g>
+        <g data-connector="contact">
+          <path
+            class="hud-connector-glow"
+            d="M 560 468 L 560 558 L 360 558 L 360 638"
+          ></path>
+          <path
+            class="hud-connector"
+            d="M 560 468 L 560 558 L 360 558 L 360 638"
+          ></path>
+          <circle class="hud-connector-node" cx="560" cy="468" r="4"></circle>
+          <circle class="hud-connector-node" cx="360" cy="638" r="5"></circle>
+        </g>
+        <g data-connector="about">
+          <path
+            class="hud-connector-glow"
+            d="M 640 468 L 640 558 L 840 558 L 840 638"
+          ></path>
+          <path
+            class="hud-connector"
+            d="M 640 468 L 640 558 L 840 558 L 840 638"
+          ></path>
+          <circle class="hud-connector-node" cx="640" cy="468" r="4"></circle>
+          <circle class="hud-connector-node" cx="840" cy="638" r="5"></circle>
+        </g>
+      </svg>
+
+      <div class="hud-core-wrap hud-reveal">
+        <HudCore
+          postCount={posts.length}
+          projectCount={projects.length}
+          tagCount={tags.length}
+          status={about.status}
+          location={about.location}
+        />
+      </div>
+
+      <HudModule
+        id="blog"
+        code="01"
+        eyebrow="Operations"
+        title="Blog"
+        href="/blog/"
+        linkLabel="Open archive"
+        className="hud-module-tl"
+        delay={80}
+      >
+        <p class="text-sm leading-6 text-hud-muted">
+          {latestPost ? latestPost.data.summary : "No transmissions yet."}
+        </p>
+        <div class="hud-mini-meta">
+          <span><strong>{padNumber(posts.length)}</strong> Entries</span>
+          <span><strong>{padNumber(tags.length)}</strong> Tags</span>
+          <span>{latestPost ? formatDate(latestPost.data.date) : "Standby"}</span>
+        </div>
+        {
+          latestPost && (
+            <a
+              href={`/blog/${latestPost.slug}/`}
+              class="hud-latest-post group/latest"
+            >
+              <span class="font-mono text-[8px] uppercase tracking-[0.22em] text-hud-green">
+                Latest transmission
+              </span>
+              <span
+                class="mt-1 block font-display text-base font-medium uppercase tracking-[0.03em] text-hud-text transition-colors group-hover/latest:text-hud-lime"
               >
-                {link.label}
+                {latestPost.data.title}
+              </span>
+            </a>
+          )
+        }
+        <form action="/blog/" method="get" class="hud-mini-search" role="search">
+          <Icon name="search" class="h-4 w-4 shrink-0 text-hud-green" />
+          <label for="home-blog-search" class="sr-only">Search blog</label>
+          <input
+            id="home-blog-search"
+            name="q"
+            type="search"
+            placeholder="SEARCH ARCHIVE..."
+            autocomplete="off"
+          />
+          <button type="submit" aria-label="Search blog">
+            <Icon name="arrow-right" class="h-4 w-4" />
+          </button>
+        </form>
+        <div class="flex flex-wrap gap-1.5">
+          {
+            featuredTags.map((tag) => (
+              <a href={`/blog/?tag=${tag.slug}`} class="hud-tag">
+                #{tag.name}
               </a>
             ))
           }
         </div>
-      </div>
+      </HudModule>
 
-      <div class="md:text-right">
-        <dl class="flex flex-wrap gap-x-5 gap-y-2 md:justify-end">
+      <HudModule
+        id="projects"
+        code="02"
+        eyebrow="Analysis"
+        title="Projects"
+        href="/projects/"
+        linkLabel="Inspect repositories"
+        className="hud-module-tr"
+        delay={160}
+      >
+        <p class="text-sm leading-6 text-hud-muted">
+          Selected repositories from
+          <span class="text-hud-lime">github.com/{siteConfig.site.githubUsername}</span>.
+        </p>
+        <div class="space-y-2">
           {
-            siteConfig.radar.stats.map((stat) => (
-              <div>
-                <dt class="text-[9px] uppercase tracking-[0.18em] text-cream/55">
-                  {stat.label}
-                </dt>
-                <dd class="mt-1 text-sm text-cream">
-                  {stats[stat.key].toLocaleString("en-US")}
-                </dd>
-              </div>
+            featuredProjects.map((project) => (
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noreferrer"
+                class="hud-repo-row group/repo"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="truncate font-display text-sm font-medium uppercase tracking-[0.04em] text-hud-text transition-colors group-hover/repo:text-hud-lime">
+                    {project.name}
+                  </span>
+                  <span class="flex shrink-0 items-center gap-1 font-mono text-[9px] text-hud-muted">
+                    <Icon name="star" class="h-3 w-3 text-hud-green" />
+                    {project.stars ?? 0}
+                  </span>
+                </div>
+                <p class="mt-1 line-clamp-2 text-[11px] leading-5 text-hud-muted">
+                  {project.description}
+                </p>
+                <div class="mt-2 flex items-center gap-3 font-mono text-[8px] uppercase tracking-[0.18em] text-hud-dim">
+                  {
+                    project.language && (
+                      <span class="flex items-center gap-1.5">
+                        <span class="hud-lang-dot"></span>
+                        {project.language}
+                      </span>
+                    )
+                  }
+                  {project.archived && <span class="text-hud-amber">Archived</span>}
+                </div>
+              </a>
             ))
           }
-        </dl>
-        <p class="mt-2 text-[9px] uppercase tracking-[0.14em] text-cream/55">
-          {siteConfig.radar.legend}
-        </p>
+        </div>
+        <div class="hud-mini-meta">
+          <span><strong>{padNumber(projects.length)}</strong> Repos</span>
+          <span>API {githubLive ? "Live" : "Cache"}</span>
+        </div>
+      </HudModule>
+
+      <HudModule
+        id="contact"
+        code="03"
+        eyebrow="Communications"
+        title="Contact Me"
+        href="/contact/"
+        linkLabel="Open channel"
+        className="hud-module-bl"
+        delay={240}
+      >
+        <p class="text-sm leading-6 text-hud-muted">{contact.summary}</p>
+        <div class="grid grid-cols-2 gap-2">
+          {
+            contactLinks.slice(0, 4).map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noreferrer" : undefined}
+                class="hud-social-mini"
+              >
+                <Icon name={link.icon} class="h-3.5 w-3.5 shrink-0 text-hud-green" />
+                <span class="truncate">{link.label}</span>
+                <Icon
+                  name="arrow-up-right"
+                  class="ml-auto h-3 w-3 shrink-0 text-hud-dim"
+                />
+              </a>
+            ))
+          }
+        </div>
+        <div class="hud-mini-meta">
+          <span><span class="hud-status-dot mr-1.5"></span>Uplink ready</span>
+          <span>{padNumber(contactLinks.length)} Channels</span>
+        </div>
+      </HudModule>
+
+      <HudModule
+        id="about"
+        code="04"
+        eyebrow="Leadership"
+        title="About Me"
+        href="/about/"
+        linkLabel="Read profile"
+        className="hud-module-br"
+        delay={320}
+      >
+        <p class="text-sm leading-6 text-hud-muted">{about.summary}</p>
+        <div class="hud-status-card">
+          <div
+            class="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-hud-lime"
+          >
+            <span class="hud-status-dot"></span>
+            {about.status}
+          </div>
+          <p class="mt-1 text-[11px] leading-5 text-hud-muted">{about.statusLabel}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {about.focus.slice(0, 3).map((item) => <span class="hud-tag">{item}</span>)}
+        </div>
+        <div class="hud-mini-meta">
+          <span>{about.location}</span>
+          <span class="truncate">{about.currently}</span>
+        </div>
+      </HudModule>
+    </section>
+
+    <section
+      class="mt-10 grid gap-3 border-t border-hud-line/70 pt-6 sm:grid-cols-2 lg:grid-cols-4"
+      aria-label="Telemetry summary"
+    >
+      <div class="hud-stat">
+        <span>Transmissions</span>
+        <strong>{padNumber(posts.length)}</strong>
       </div>
-    </div>
+      <div class="hud-stat">
+        <span>Repositories</span>
+        <strong>{padNumber(projects.length)}</strong>
+      </div>
+      <div class="hud-stat">
+        <span>Tag nodes</span>
+        <strong>{padNumber(tags.length)}</strong>
+      </div>
+      <div class="hud-stat">
+        <span>Archive words</span>
+        <strong>{formatCount(totalWords)}</strong>
+      </div>
+    </section>
   </div>
-
-  <script is:inline>
-    (() => {
-      const readout = document.querySelector("[data-coords]");
-      if (!readout) return;
-
-      const update = (event) => {
-        const x = String(Math.round(event.clientX)).padStart(4, "0");
-        const y = String(Math.round(event.clientY)).padStart(4, "0");
-        readout.textContent = `X ${x} · Y ${y}`;
-      };
-
-      window.addEventListener("pointermove", update, { passive: true });
-      document.addEventListener("pointerleave", () => {
-        readout.textContent = "X 0000 · Y 0000";
-      });
-    })();
-  </script>
 </BaseLayout>
+
+<script>
+  (() => {
+    const modules = document.querySelectorAll<HTMLElement>("[data-module]");
+
+    modules.forEach((module) => {
+      const id = module.dataset.module;
+      if (!id) return;
+
+      const connector = document.querySelector<SVGGElement>(
+        `[data-connector="${id}"]`,
+      );
+      if (!connector) return;
+
+      const activate = () => connector.classList.add("is-active");
+      const deactivate = () => connector.classList.remove("is-active");
+
+      module.addEventListener("pointerenter", activate);
+      module.addEventListener("pointerleave", deactivate);
+      module.addEventListener("focusin", activate);
+      module.addEventListener("focusout", deactivate);
+    });
+  })();
+</script>

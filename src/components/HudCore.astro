@@ -1,0 +1,173 @@
+---
+interface Props {
+  postCount: number;
+  projectCount: number;
+  tagCount: number;
+  status?: string;
+  location?: string;
+  class?: string;
+}
+
+const {
+  postCount,
+  projectCount,
+  tagCount,
+  status = "ONLINE",
+  location,
+  class: className = "",
+} = Astro.props;
+---
+
+<div class:list={["hud-core relative mx-auto aspect-square w-full", className]}>
+  <div class="hud-core-sweep"></div>
+
+  <svg
+    class="absolute inset-0 h-full w-full animate-hud-spin text-hud-lime"
+    viewBox="0 0 360 360"
+    aria-hidden="true"
+  >
+    <circle
+      cx="180"
+      cy="180"
+      r="168"
+      fill="none"
+      stroke="currentColor"
+      stroke-opacity=".18"
+      stroke-width="1"
+      stroke-dasharray="2 8"
+    />
+    <circle
+      cx="180"
+      cy="180"
+      r="150"
+      fill="none"
+      stroke="currentColor"
+      stroke-opacity=".3"
+      stroke-width="1"
+      stroke-dasharray="34 18 4 18"
+    />
+    <path
+      d="M180 0v28M180 332v28M0 180h28M332 180h28"
+      stroke="currentColor"
+      stroke-opacity=".5"
+      stroke-width="1.2"
+    />
+  </svg>
+
+  <svg
+    class="absolute inset-0 h-full w-full animate-hud-spin-reverse text-hud-green"
+    viewBox="0 0 360 360"
+    aria-hidden="true"
+  >
+    <circle
+      cx="180"
+      cy="180"
+      r="132"
+      fill="none"
+      stroke="currentColor"
+      stroke-opacity=".22"
+      stroke-width="1"
+      stroke-dasharray="1 9"
+    />
+    <circle
+      cx="180"
+      cy="180"
+      r="112"
+      fill="none"
+      stroke="currentColor"
+      stroke-opacity=".14"
+      stroke-width="1"
+    />
+  </svg>
+
+  <svg
+    class="absolute inset-0 h-full w-full"
+    viewBox="0 0 360 360"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="hud-core-edge" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8df33b" stop-opacity=".9" />
+        <stop offset=".5" stop-color="#55c428" stop-opacity=".35" />
+        <stop offset="1" stop-color="#8df33b" stop-opacity=".75" />
+      </linearGradient>
+    </defs>
+    <polygon
+      points="108,18 252,18 342,108 342,252 252,342 108,342 18,252 18,108"
+      fill="rgba(5,10,6,.86)"
+      stroke="url(#hud-core-edge)"
+      stroke-width="1.5"
+    />
+    <polygon
+      points="116,34 244,34 326,116 326,244 244,326 116,326 34,244 34,116"
+      fill="none"
+      stroke="#55c428"
+      stroke-opacity=".32"
+      stroke-width="1"
+    />
+    <path
+      d="M180 18v26M180 316v26M18 180h26M316 180h26"
+      stroke="#8df33b"
+      stroke-opacity=".55"
+      stroke-width="1.5"
+    />
+  </svg>
+
+  <div class="absolute inset-0 flex flex-col items-center justify-center px-16 text-center">
+    <p class="font-mono text-[8px] uppercase tracking-[0.32em] text-hud-green">
+      Node // 00
+    </p>
+    <p
+      class="mt-2 font-display text-4xl font-semibold uppercase tracking-[0.14em] text-hud-mint text-glow"
+    >
+      e1l1ya
+    </p>
+    <p class="mt-1 font-mono text-[8px] uppercase tracking-[0.24em] text-hud-muted">
+      Personal Command Hub
+    </p>
+
+    <div
+      class="mt-4 flex items-center gap-2 border border-hud-lime/25 bg-hud-lime/5 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.2em] text-hud-lime"
+    >
+      <span class="hud-status-dot"></span>
+      {status}
+    </div>
+
+    <div
+      class="mt-5 grid w-full max-w-[190px] grid-cols-3 gap-2 border-t border-hud-line/70 pt-3"
+    >
+      <div>
+        <p class="font-display text-lg font-semibold text-hud-text">
+          {String(postCount).padStart(2, "0")}
+        </p>
+        <p class="font-mono text-[7px] uppercase tracking-[0.18em] text-hud-dim">
+          Posts
+        </p>
+      </div>
+      <div>
+        <p class="font-display text-lg font-semibold text-hud-text">
+          {String(projectCount).padStart(2, "0")}
+        </p>
+        <p class="font-mono text-[7px] uppercase tracking-[0.18em] text-hud-dim">
+          Repos
+        </p>
+      </div>
+      <div>
+        <p class="font-display text-lg font-semibold text-hud-text">
+          {String(tagCount).padStart(2, "0")}
+        </p>
+        <p class="font-mono text-[7px] uppercase tracking-[0.18em] text-hud-dim">
+          Tags
+        </p>
+      </div>
+    </div>
+
+    {
+      location && (
+        <p class="mt-3 font-mono text-[7px] uppercase tracking-[0.2em] text-hud-dim">
+          {location}
+        </p>
+      )
+    }
+  </div>
+</div>

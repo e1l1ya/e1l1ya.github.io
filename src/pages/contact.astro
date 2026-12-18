@@ -1,0 +1,185 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { getEntry, render } from "astro:content";
+import { buildContactLinks } from "../lib/contact";
+import { padNumber } from "../lib/utils";
+
+const entry = await getEntry("contact", "contact");
+if (!entry) throw new Error("Missing content/contact.md");
+
+const { Content } = await render(entry);
+const contact = entry.data;
+const links = buildContactLinks(contact);
+---
+
+<BaseLayout title={contact.title} description={contact.summary}>
+  <div class="mx-auto w-full max-w-[1320px] px-5 pb-20 pt-10 md:px-12 lg:px-20">
+    <header>
+      <p class="hud-kicker">{contact.eyebrow}</p>
+      <div class="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <h1
+            class="font-display text-4xl font-semibold uppercase tracking-[0.04em] text-hud-mint text-glow md:text-6xl"
+          >
+            {contact.title}
+          </h1>
+          <p class="mt-4 text-sm leading-7 text-hud-muted md:text-base">
+            {contact.summary}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="hud-chip">
+            <span class="hud-status-dot"></span>
+            {contact.availability}
+          </span>
+          <span class="hud-chip">Response {contact.responseWindow}</span>
+          <span class="hud-chip">{padNumber(links.length)} Channels</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {
+        links.map((link, index) => (
+          <article class="hud-panel-shell group relative">
+            <div class="hud-panel-inner relative flex h-full flex-col p-5">
+              <span class="hud-bracket hud-bracket-tl"></span>
+              <span class="hud-bracket hud-bracket-tr"></span>
+              <span class="hud-bracket hud-bracket-bl"></span>
+              <span class="hud-bracket hud-bracket-br"></span>
+
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-3">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center border border-hud-line bg-hud-lime/5 text-hud-lime">
+                    <Icon name={link.icon} class="h-5 w-5" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-mono text-[8px] uppercase tracking-[0.24em] text-hud-green">
+                      {link.code} // {link.channel}
+                    </p>
+                    <h2 class="mt-1 truncate font-display text-xl font-semibold uppercase tracking-[0.05em] text-hud-text transition-colors group-hover:text-hud-lime">
+                      {link.label}
+                    </h2>
+                  </div>
+                </div>
+                <span class="font-mono text-[8px] uppercase tracking-[0.2em] text-hud-dim">
+                  {padNumber(index + 1)}
+                </span>
+              </div>
+
+              <p class="mt-4 break-all font-mono text-sm text-hud-mint">
+                {link.display}
+              </p>
+              <p class="mt-1 flex-1 text-xs leading-5 text-hud-muted">
+                {link.description}
+              </p>
+
+              <div class="mt-5 flex flex-wrap gap-2 border-t border-hud-line/60 pt-3">
+                {link.href && (
+                  <a
+                    href={link.href}
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noreferrer" : undefined}
+                    class="hud-button"
+                  >
+                    Open
+                    <Icon name="arrow-up-right" class="h-3.5 w-3.5" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  class="hud-button"
+                  data-copy-value={link.copyValue}
+                >
+                  <span data-copy-label>COPY</span>
+                  <Icon name="copy" class="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <article class="hud-panel-shell">
+        <div class="hud-panel-inner p-6 md:p-8">
+          <div class="hud-prose">
+            <Content />
+          </div>
+        </div>
+      </article>
+
+      <aside class="space-y-4 lg:sticky lg:top-24">
+        <div class="hud-panel-shell">
+          <div class="hud-panel-inner p-5">
+            <p class="hud-kicker">Uplink status</p>
+            <dl class="mt-4 space-y-3 font-mono text-[10px] uppercase tracking-[0.14em]">
+              <div class="border-b border-hud-line/50 pb-3">
+                <dt class="text-hud-dim">Availability</dt>
+                <dd class="mt-1 text-hud-lime">{contact.availability}</dd>
+              </div>
+              <div class="border-b border-hud-line/50 pb-3">
+                <dt class="text-hud-dim">Response window</dt>
+                <dd class="mt-1 text-hud-text">{contact.responseWindow}</dd>
+              </div>
+              <div>
+                <dt class="text-hud-dim">Active channels</dt>
+                <dd class="mt-1 text-hud-text">{padNumber(links.length)}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  (() => {
+    const copyText = async (text: string) => {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const legacyDocument = document as unknown as {
+        execCommand?: (commandId: string) => boolean;
+      };
+      legacyDocument.execCommand?.("copy");
+      textarea.remove();
+    };
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-copy-value]")
+      .forEach((button) => {
+        const label =
+          button.querySelector<HTMLElement>("[data-copy-label]") ?? button;
+        const original = label.textContent ?? "COPY";
+
+        button.addEventListener("click", async () => {
+          try {
+            await copyText(button.dataset.copyValue ?? "");
+            label.textContent = "COPIED";
+            button.classList.add("is-copied");
+            window.setTimeout(() => {
+              label.textContent = original;
+              button.classList.remove("is-copied");
+            }, 1600);
+          } catch {
+            label.textContent = "FAILED";
+            window.setTimeout(() => {
+              label.textContent = original;
+            }, 1600);
+          }
+        });
+      });
+  })();
+</script>
